@@ -29,7 +29,24 @@ jobs:
           python -m pip install -r requirements.txt
 
       - name: Build Windows portable application
-        run: python build.py
+        shell: pwsh
+        run: |
+          python build.py *> build-ci.log
+          $code = $LASTEXITCODE
+          Get-Content -LiteralPath build-ci.log -Encoding utf8 -Tail 25
+          if ($code -ne 0) {
+            $tail = (Get-Content -LiteralPath build-ci.log -Encoding utf8 -Tail 12) -join '%0A'
+            Write-Output "::error title=Windows build failed::$tail"
+            exit $code
+          }
+
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build-log
+          path: build-ci.log
+          if-no-files-found: ignore
 
       - name: Run packaged self-test
         shell: pwsh
