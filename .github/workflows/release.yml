@@ -1,0 +1,56 @@
+name: Build and Release Windows PC
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  windows-release:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout PC repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Build Windows portable application
+        run: python build.py
+
+      - name: Run packaged self-test
+        shell: pwsh
+        run: |
+          $out = Join-Path $PWD '.verify\pcbincheck121'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $p = Start-Process -FilePath '.\apps\1.21\LingPick\LingPick.exe' -ArgumentList @('--self-test', $out) -PassThru -Wait
+          $checks = Join-Path $out 'checks.txt'
+          if (Test-Path $checks) { Get-Content -LiteralPath $checks -Encoding utf8 -Tail 4 }
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+      - name: Package portable and source archives
+        run: python package_release.py
+
+      - name: Publish GitHub Release v1.21
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create v1.21
+          archives/LingPick-PC-1.21-win64.zip
+          archives/LingPick-PC-1.21-source.zip
+          --target "${{ github.sha }}"
+          --title "圈译 LingPick v1.21 · Windows PC 便携版"
+          --notes-file .github/release-notes-1.21.md
