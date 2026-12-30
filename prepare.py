@@ -25,8 +25,9 @@ for name, (filename, address, expected) in files.items():
             source = ROOT.parent / "app/src/main/assets/voice/english.zip"
         if not source.exists():
             source = Path(folder) / filename
-            with urllib.request.urlopen(address, timeout=120) as response, source.open("wb") as out:
-                shutil.copyfileobj(response, out)
+            request = urllib.request.Request(address, headers={"User-Agent":"Mozilla/5.0 LingPick-build"})
+            with urllib.request.urlopen(request, timeout=120) as response, source.open("wb") as out:
+                shutil.copyfileobj(response, out, length=1024 * 1024)
         with source.open("rb") as f:
             if hashlib.file_digest(f, "sha256").hexdigest() != expected:
                 raise RuntimeError("Unexpected download: " + name)
