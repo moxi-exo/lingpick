@@ -46,7 +46,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: windows-build-log
-          path: build-ci.log
+          path: |
+            build-ci.log
+            .verify/pcbincheck121/checks.txt
           if-no-files-found: ignore
 
       - name: Run packaged self-test
@@ -56,7 +58,13 @@ jobs:
           New-Item -ItemType Directory -Force -Path $out | Out-Null
           $p = Start-Process -FilePath '.\apps\1.21\LingPick\LingPick.exe' -ArgumentList @('--self-test', $out) -PassThru -Wait
           $checks = Join-Path $out 'checks.txt'
-          if (Test-Path $checks) { Get-Content -LiteralPath $checks -Encoding utf8 -Tail 4 }
+          if (Test-Path $checks) {
+            Get-Content -LiteralPath $checks -Encoding utf8 -Tail 8
+            if ($p.ExitCode -ne 0) {
+              $tail = (Get-Content -LiteralPath $checks -Encoding utf8 -Tail 18) -join '%0A'
+              Write-Output "::error title=Packaged self-test failed::$tail"
+            }
+          }
           if ($p.ExitCode -ne 0) { exit 1 }
 
       - name: Package portable and source archives
