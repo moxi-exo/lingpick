@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# PyInstaller / local build output
+build/
+dist/
+apps/
+archives/
+*.spec
+*.log
+
+# Local verification and test output
+.verify/
+test-output/
+*.tmp
+
+# Large downloaded translation and speech models (prepare.py restores these)
+models/en_zh/
+models/zh_en/
+models/voice/
+# Keep the two small bundled OCR models tracked
+!models/ocr/*.traineddata
+
+# Local settings, API keys, recordings and certificates
+prefs.json
+prefs.tmp
+.env
+.env.*
+*.wav
+*.keystore
+*.jks
+*.pfx
+*.pem

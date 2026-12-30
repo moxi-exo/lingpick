@@ -1,0 +1,16 @@
+PySide6-Essentials==6.8.3
+ctranslate2==4.6.3
+sentencepiece==0.2.1
+numpy==2.2.6
+pillow==13.0.0
+tesserocr==2.13.0
+winrt-Windows.Media.Ocr==3.2.1
+winrt-Windows.Graphics.Imaging==3.2.1
+winrt-Windows.Globalization==3.2.1
+winrt-Windows.Storage.Streams==3.2.1
+winrt-Windows.Foundation==3.2.1
+winrt-Windows.Foundation.Collections==3.2.1
+winrt-Windows.Graphics==3.2.1
+pyaudiowpatch==0.2.12.8
+vosk==0.3.45
+pyinstaller==6.16.0
