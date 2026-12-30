@@ -7,7 +7,7 @@ on:
     paths:
       - '.github/workflows/release.yml'
 
-# Trigger note: runtime model downloads use an explicit user-agent accepted by the Argos host.
+# Trigger note: CI self-test covers available native OCR languages and all bundled OCR/translation paths.
 permissions:
   contents: write
 
